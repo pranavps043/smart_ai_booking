@@ -1,0 +1,53 @@
+{% extends 'clinic/dashboard_base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}My Profile - CareLink Clinic{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+    <!-- Header -->
+    <div class="mb-4">
+        <h2 class="fw-bold text-dark mb-1">My Profile</h2>
+        <p class="text-muted">View or update your personal and professional profile details.</p>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card clinic-card p-4 mx-auto" style="max-width: 700px;">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            
+            <h5 class="fw-bold border-bottom pb-2 mb-3 text-secondary"><i class="fa-solid fa-id-card me-2"></i> Account Details</h5>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.first_name|as_crispy_field }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    {{ form.last_name|as_crispy_field }}
+                </div>
+            </div>
+            <div class="mb-3">
+                {{ form.email|as_crispy_field }}
+            </div>
+
+            <h5 class="fw-bold border-bottom pb-2 mb-3 mt-3 text-secondary"><i class="fa-solid fa-stethoscope me-2"></i> Medical Practice Details</h5>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.specialization|as_crispy_field }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    {{ form.department|as_crispy_field }}
+                </div>
+            </div>
+            <div class="mb-4">
+                {{ form.phone|as_crispy_field }}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                <a href="{% url 'doctor_dashboard' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+                <button type="submit" class="btn btn-teal px-4 fw-semibold">Save Profile</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'clinic/dashboard_base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }} - CareLink Clinic{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+    <!-- Header -->
+    <div class="mb-4">
+        <a href="{% url 'doctor_list' %}" class="text-teal text-decoration-none small fw-bold">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Doctors List
+        </a>
+        <h2 class="fw-bold text-dark mt-2 mb-1">{{ title }}</h2>
+        <p class="text-muted">Enter login details and professional details for the doctor.</p>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card clinic-card p-4 mx-auto" style="max-width: 800px;">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            
+            <h5 class="fw-bold border-bottom pb-2 mb-3 text-secondary"><i class="fa-solid fa-key me-2"></i> Account Credentials</h5>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.username|as_crispy_field }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    {{ form.password|as_crispy_field }}
+                </div>
+            </div>
+
+            <h5 class="fw-bold border-bottom pb-2 mb-3 mt-3 text-secondary"><i class="fa-solid fa-id-card me-2"></i> Personal Details</h5>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.first_name|as_crispy_field }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    {{ form.last_name|as_crispy_field }}
+                </div>
+            </div>
+            <div class="mb-3">
+                {{ form.email|as_crispy_field }}
+            </div>
+
+            <h5 class="fw-bold border-bottom pb-2 mb-3 mt-3 text-secondary"><i class="fa-solid fa-stethoscope me-2"></i> Professional Details</h5>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.specialization|as_crispy_field }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    {{ form.department|as_crispy_field }}
+                </div>
+            </div>
+            <div class="mb-4">
+                {{ form.phone|as_crispy_field }}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                <a href="{% url 'doctor_list' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+                <button type="submit" class="btn btn-teal px-4 fw-semibold">Save Doctor</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

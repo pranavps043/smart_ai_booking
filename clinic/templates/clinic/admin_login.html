@@ -1,0 +1,91 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Admin Login - CareLink Clinic{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <!-- Logo Header -->
+        <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center bg-teal text-white rounded-circle mb-3" style="width: 60px; height: 60px; box-shadow: 0 4px 10px rgba(13, 148, 136, 0.3);">
+                <i class="fa-solid fa-user-shield fa-2x"></i>
+            </div>
+            <h3 class="fw-bold text-dark">CareLink Clinic</h3>
+            <p class="text-muted mb-0">Admin Portal Authentication</p>
+        </div>
+
+        <!-- Session Message alerts -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show mb-3" role="alert">
+                    <small>{{ message }}</small>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Form Validation Errors -->
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                {% for error in form.non_field_errors %}
+                    <small><i class="fa-solid fa-circle-exclamation me-1"></i> {{ error }}</small>
+                {% endfor %}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endif %}
+
+        <!-- Login Form -->
+        <form method="post" novalidate>
+            {% csrf_token %}
+            
+            <!-- Username Input -->
+            <div class="mb-3">
+                <label for="id_username" class="form-label fw-semibold text-secondary">Username</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-user"></i></span>
+                    <input type="text" name="username" autofocus maxlength="150" class="form-control border-start-0 ps-0" required id="id_username" placeholder="Enter your username">
+                </div>
+                {% if form.username.errors %}
+                    <div class="text-danger small mt-1">
+                        {% for error in form.username.errors %}{{ error }}{% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Password Input -->
+            <div class="mb-3">
+                <label for="id_password" class="form-label fw-semibold text-secondary">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-lock"></i></span>
+                    <input type="password" name="password" class="form-control border-start-0 ps-0" required id="id_password" placeholder="Enter your password">
+                </div>
+                {% if form.password.errors %}
+                    <div class="text-danger small mt-1">
+                        {% for error in form.password.errors %}{{ error }}{% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Remember Me & Forgot Password -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div class="form-check">
+                    <input type="checkbox" name="remember_me" class="form-check-input" id="id_remember_me">
+                    <label class="form-check-label text-secondary small fw-medium" for="id_remember_me">Remember Me</label>
+                </div>
+                <a href="#" class="text-teal text-decoration-none small fw-medium" onclick="alert('Forgot password functionality is disabled. Please contact system administrator.')">Forgot Password?</a>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn btn-teal w-100 py-2.5 fw-semibold shadow-sm">
+                <i class="fa-solid fa-right-to-bracket me-2"></i> Log In
+            </button>
+        </form>
+
+        <!-- Portal Toggle Footer -->
+        <div class="text-center mt-4 pt-3 border-top">
+            <span class="text-muted small">Are you a doctor?</span>
+            <a href="{% url 'doctor_login' %}" class="text-teal text-decoration-none small fw-bold ms-1">Go to Doctor Portal <i class="fa-solid fa-arrow-right fa-xs"></i></a>
+        </div>
+    </div>
+</div>
+{% endblock %}

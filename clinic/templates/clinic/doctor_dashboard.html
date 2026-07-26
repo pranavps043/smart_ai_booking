@@ -1,0 +1,163 @@
+{% extends 'clinic/dashboard_base.html' %}
+
+{% block title %}Doctor Dashboard - CareLink Clinic{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+    <!-- Welcome Header -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Welcome, Dr. {{ request.user.first_name|default:request.user.username }}</h2>
+            <p class="text-muted mb-0">Here is your appointment overview for today.</p>
+        </div>
+        <div>
+            <a href="{% url 'doctor_profile' %}" class="btn btn-teal shadow-sm">
+                <i class="fa-solid fa-user-md me-1"></i> Edit Profile
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Cards Row -->
+    <div class="row g-3 mb-4">
+        <!-- Total Appointments -->
+        <div class="col-12 col-md-6 col-lg-3">
+            <div class="card clinic-card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">My Total Appointments</span>
+                        <h3 class="fw-bold mt-2 mb-0">{{ total_appointments }}</h3>
+                    </div>
+                    <div class="bg-secondary text-white rounded-circle p-2 d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                        <i class="fa-solid fa-calendar-days fa-lg"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <a href="{% url 'doctor_appointments' %}" class="text-secondary text-decoration-none small fw-semibold">
+                        View Full List <i class="fa-solid fa-arrow-right fa-xs"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Appointments -->
+        <div class="col-12 col-md-6 col-lg-3">
+            <div class="card clinic-card p-3 h-100" style="border-bottom: 4px solid var(--bs-warning);">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Pending</span>
+                        <h3 class="fw-bold mt-2 mb-0 text-warning">{{ pending_count }}</h3>
+                    </div>
+                    <div class="bg-warning-subtle text-warning rounded-circle p-2 d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                        <i class="fa-solid fa-clock fa-lg"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="text-warning small fw-semibold">Requires admin confirmation</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirmed Appointments -->
+        <div class="col-12 col-md-6 col-lg-3">
+            <div class="card clinic-card p-3 h-100" style="border-bottom: 4px solid var(--bs-success);">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Confirmed</span>
+                        <h3 class="fw-bold mt-2 mb-0 text-success">{{ confirmed_count }}</h3>
+                    </div>
+                    <div class="bg-success-subtle text-success rounded-circle p-2 d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                        <i class="fa-solid fa-circle-check fa-lg"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="text-success small fw-semibold">Ready for consultation</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cancelled Appointments -->
+        <div class="col-12 col-md-6 col-lg-3">
+            <div class="card clinic-card p-3 h-100" style="border-bottom: 4px solid var(--bs-danger);">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Cancelled</span>
+                        <h3 class="fw-bold mt-2 mb-0 text-danger">{{ cancelled_count }}</h3>
+                    </div>
+                    <div class="bg-danger-subtle text-danger rounded-circle p-2 d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                        <i class="fa-solid fa-circle-xmark fa-lg"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="text-danger small fw-semibold">Cancelled by admin/patient</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Recent Appointments Table -->
+    <div class="card clinic-card p-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="fw-bold mb-0">My Recent Appointments</h5>
+            <a href="{% url 'doctor_appointments' %}" class="btn btn-outline-teal btn-sm">
+                View All Appointments
+            </a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Contact</th>
+                        <th>Appointment Date & Time</th>
+                        <th>Source</th>
+                        <th>Status</th>
+                        <th>Patient Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in recent_appointments %}
+                        <tr>
+                            <td>
+                                <span class="fw-bold text-dark">{{ appt.patient_name }}</span>
+                                {% if appt.patient_email %}
+                                    <br><span class="text-muted small">{{ appt.patient_email }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ appt.patient_phone }}</td>
+                            <td>
+                                <span class="fw-medium text-dark">{{ appt.date|date:"d M Y" }}</span>
+                                <br><span class="text-muted small">{{ appt.time|time:"h:i A" }}</span>
+                            </td>
+                            <td>
+                                {% if appt.source == 'WHATSAPP' %}
+                                    <span class="text-success small fw-medium"><i class="fa-brands fa-whatsapp me-1"></i> WhatsApp</span>
+                                {% else %}
+                                    <span class="text-teal small fw-medium"><i class="fa-solid fa-globe me-1"></i> Web Booking</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if appt.status == 'PENDING' %}
+                                    <span class="badge bg-warning text-dark px-2.5 py-1.5"><i class="fa-solid fa-spinner fa-spin me-1"></i> Pending</span>
+                                {% elif appt.status == 'CONFIRMED' %}
+                                    <span class="badge bg-success text-white px-2.5 py-1.5"><i class="fa-solid fa-check me-1"></i> Confirmed</span>
+                                {% elif appt.status == 'CANCELLED' %}
+                                    <span class="badge bg-danger text-white px-2.5 py-1.5"><i class="fa-solid fa-times me-1"></i> Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="text-secondary small">{{ appt.notes|default:"No notes added." }}</span>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                <i class="fa-regular fa-calendar-times fa-2x mb-2 d-block"></i> No appointments scheduled.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

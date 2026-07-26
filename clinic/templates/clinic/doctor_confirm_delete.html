@@ -1,0 +1,39 @@
+{% extends 'clinic/dashboard_base.html' %}
+
+{% block title %}Delete Doctor - CareLink Clinic{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+    <div class="mb-4">
+        <a href="{% url 'doctor_list' %}" class="text-teal text-decoration-none small fw-bold">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Doctors List
+        </a>
+    </div>
+
+    <!-- Confirm Card -->
+    <div class="card clinic-card p-4 mx-auto text-center" style="max-width: 500px; border-top: 5px solid var(--bs-danger);">
+        <div class="text-danger mb-3">
+            <i class="fa-solid fa-circle-exclamation fa-4x animate__animated animate__shakeX"></i>
+        </div>
+        <h4 class="fw-bold text-dark">Confirm Deletion</h4>
+        <p class="text-muted mt-2">
+            Are you sure you want to permanently delete the profile and credentials for 
+            <strong class="text-dark">Dr. {{ object.user.get_full_name|default:object.user.username }}</strong>?
+        </p>
+        <div class="alert alert-warning small text-start my-3">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i> 
+            Warning: This will also delete all appointment history associated with this doctor.
+        </div>
+
+        <form method="post" class="mt-4">
+            {% csrf_token %}
+            <div class="d-flex justify-content-center gap-2">
+                <a href="{% url 'doctor_list' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+                <button type="submit" class="btn btn-danger px-4">
+                    <i class="fa-solid fa-trash-can me-1"></i> Delete Permanently
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

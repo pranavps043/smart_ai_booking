@@ -1,0 +1,78 @@
+{% extends 'clinic/dashboard_base.html' %}
+
+{% block title %}Manage Doctors - CareLink Clinic{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+    <!-- Header -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Manage Doctors</h2>
+            <p class="text-muted mb-0">Add, edit, or remove doctor profiles and credentials.</p>
+        </div>
+        <div>
+            <a href="{% url 'doctor_add' %}" class="btn btn-teal shadow-sm">
+                <i class="fa-solid fa-plus me-1"></i> Add Doctor
+            </a>
+        </div>
+    </div>
+
+    <!-- Doctors Table Card -->
+    <div class="card clinic-card p-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Username</th>
+                        <th>Doctor Name</th>
+                        <th>Specialization</th>
+                        <th>Department</th>
+                        <th>Contact Number</th>
+                        <th>Email Address</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in doctors %}
+                        <tr>
+                            <td class="fw-semibold text-secondary">@{{ doc.user.username }}</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="bg-teal-subtle text-teal rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 36px; height: 36px;">
+                                        Dr
+                                    </div>
+                                    <div>
+                                        <span class="fw-bold text-dark">{{ doc.user.get_full_name|default:doc.user.username }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border">{{ doc.specialization|default:"Not set" }}</span>
+                            </td>
+                            <td>{{ doc.department|default:"Not set" }}</td>
+                            <td>{{ doc.phone|default:"Not set" }}</td>
+                            <td>{{ doc.user.email }}</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a href="{% url 'doctor_edit' doc.pk %}" class="btn btn-outline-teal btn-sm" title="Edit Doctor">
+                                        <i class="fa-solid fa-pen-to-square"></i> Edit
+                                    </a>
+                                    <a href="{% url 'doctor_delete' doc.pk %}" class="btn btn-outline-danger btn-sm" title="Delete Doctor">
+                                        <i class="fa-solid fa-trash-can"></i> Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="fa-solid fa-user-md fa-3x mb-3 d-block"></i> No doctors registered in the system yet.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

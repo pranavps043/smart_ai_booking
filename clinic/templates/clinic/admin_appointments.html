@@ -1,0 +1,183 @@
+{% extends 'clinic/dashboard_base.html' %}
+
+{% block title %}Manage Appointments - CareLink Clinic{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+    <!-- Header -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">
+                {% if is_whatsapp %}
+                    <i class="fa-brands fa-whatsapp text-success me-2"></i> WhatsApp Bookings
+                {% else %}
+                    Manage Appointments
+                {% endif %}
+            </h2>
+            <p class="text-muted mb-0">
+                {% if is_whatsapp %}
+                    Showing all patient appointments booked through WhatsApp.
+                {% else %}
+                    View, search, filter and modify all clinic appointments.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- Search & Filter Card -->
+    <div class="card clinic-card p-4 mb-4">
+        <form method="get" action="" class="row g-3 align-items-end">
+            <!-- Search -->
+            <div class="col-12 col-md-4">
+                <label for="search-input" class="form-label fw-semibold small text-secondary">Search Patient</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-search"></i></span>
+                    <input type="text" name="q" value="{{ q }}" id="search-input" class="form-control border-start-0 ps-0" placeholder="Name, Phone, or Email...">
+                </div>
+            </div>
+
+            <!-- Doctor Filter -->
+            <div class="col-12 col-sm-6 col-md-3">
+                <label for="doctor-filter" class="form-label fw-semibold small text-secondary">Filter by Doctor</label>
+                <select name="doctor" id="doctor-filter" class="form-select">
+                    <option value="">All Doctors</option>
+                    {% for doc in doctors %}
+                        <option value="{{ doc.id }}" {% if selected_doctor == doc.id|stringformat:"s" %}selected{% endif %}>
+                            {{ doc }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Status Filter -->
+            <div class="col-12 col-sm-6 col-md-3">
+                <label for="status-filter" class="form-label fw-semibold small text-secondary">Filter by Status</label>
+                <select name="status" id="status-filter" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for status_val, status_lbl in status_choices %}
+                        <option value="{{ status_val }}" {% if selected_status == status_val %}selected{% endif %}>
+                            {{ status_lbl }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Filter Buttons -->
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-teal w-100 fw-semibold">
+                    <i class="fa-solid fa-filter me-1"></i> Filter
+                </button>
+                <a href="{% if is_whatsapp %}{% url 'admin_appointments_filtered' 'whatsapp' %}{% else %}{% url 'admin_appointments' %}{% endif %}" class="btn btn-outline-secondary" title="Reset Filters">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Appointments List Card -->
+    <div class="card clinic-card p-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Contact info</th>
+                        <th>Assigned Doctor</th>
+                        <th>Appointment Date & Time</th>
+                        <th>Booking Source</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in appointments %}
+                        <tr>
+                            <td>
+                                <span class="fw-semibold text-dark">{{ appt.patient_name }}</span>
+                                {% if appt.patient_email %}
+                                    <br><span class="text-muted small">{{ appt.patient_email }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ appt.patient_phone }}</td>
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    <i class="fa-solid fa-user-md me-1 text-teal"></i> {{ appt.doctor }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="fw-medium text-dark">{{ appt.date|date:"d M Y" }}</span>
+                                <br><span class="text-muted small">{{ appt.time|time:"h:i A" }}</span>
+                            </td>
+                            <td>
+                                {% if appt.source == 'WHATSAPP' %}
+                                    <span class="text-success small fw-medium"><i class="fa-brands fa-whatsapp me-1"></i> WhatsApp</span>
+                                {% else %}
+                                    <span class="text-teal small fw-medium"><i class="fa-solid fa-globe me-1"></i> Web Booking</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if appt.status == 'PENDING' %}
+                                    <span class="badge bg-warning text-dark px-2.5 py-1.5"><i class="fa-solid fa-spinner fa-spin me-1"></i> Pending</span>
+                                {% elif appt.status == 'CONFIRMED' %}
+                                    <span class="badge bg-success text-white px-2.5 py-1.5"><i class="fa-solid fa-check me-1"></i> Confirmed</span>
+                                {% elif appt.status == 'CANCELLED' %}
+                                    <span class="badge bg-danger text-white px-2.5 py-1.5"><i class="fa-solid fa-times me-1"></i> Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    {% if appt.status == 'PENDING' %}
+                                        <!-- Confirm Button -->
+                                        <form method="post" action="{% url 'appointment_status_update' appt.pk 'confirm' %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-success btn-sm" title="Confirm Appointment">
+                                                <i class="fa-solid fa-check"></i> Confirm
+                                            </button>
+                                        </form>
+                                        <!-- Cancel Button -->
+                                        <form method="post" action="{% url 'appointment_status_update' appt.pk 'cancel' %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-warning btn-sm text-white" title="Cancel Appointment">
+                                                <i class="fa-solid fa-xmark"></i> Cancel
+                                            </button>
+                                        </form>
+                                    {% elif appt.status == 'CONFIRMED' %}
+                                        <!-- Cancel Button only -->
+                                        <form method="post" action="{% url 'appointment_status_update' appt.pk 'cancel' %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-warning btn-sm text-white" title="Cancel Appointment">
+                                                <i class="fa-solid fa-xmark"></i> Cancel
+                                            </button>
+                                        </form>
+                                    {% elif appt.status == 'CANCELLED' %}
+                                        <!-- Confirm Button only -->
+                                        <form method="post" action="{% url 'appointment_status_update' appt.pk 'confirm' %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-success btn-sm" title="Re-confirm Appointment">
+                                                <i class="fa-solid fa-check"></i> Re-confirm
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                    <!-- Delete Button -->
+                                    <form method="post" action="{% url 'appointment_delete' appt.pk %}" onsubmit="return confirm('Are you sure you want to delete this appointment permanently?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete Appointment">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="fa-regular fa-calendar-times fa-3x mb-3 d-block"></i> No appointments found matching the search/filter criteria.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

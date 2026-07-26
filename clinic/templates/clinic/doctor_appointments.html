@@ -1,0 +1,72 @@
+{% extends 'clinic/dashboard_base.html' %}
+
+{% block title %}My Appointments - CareLink Clinic{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+    <!-- Header -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">My Appointments</h2>
+            <p class="text-muted mb-0">Showing all appointments assigned to you.</p>
+        </div>
+    </div>
+
+    <!-- Appointments Table Card -->
+    <div class="card clinic-card p-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Patient Phone</th>
+                        <th>Patient Email</th>
+                        <th>Appointment Schedule</th>
+                        <th>Source</th>
+                        <th>Status</th>
+                        <th>Notes / Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in appointments %}
+                        <tr>
+                            <td><span class="fw-bold text-dark">{{ appt.patient_name }}</span></td>
+                            <td>{{ appt.patient_phone }}</td>
+                            <td>{{ appt.patient_email|default:"-" }}</td>
+                            <td>
+                                <span class="fw-medium text-dark">{{ appt.date|date:"d M Y" }}</span>
+                                <br><span class="text-muted small">{{ appt.time|time:"h:i A" }}</span>
+                            </td>
+                            <td>
+                                {% if appt.source == 'WHATSAPP' %}
+                                    <span class="text-success small fw-medium"><i class="fa-brands fa-whatsapp me-1"></i> WhatsApp</span>
+                                {% else %}
+                                    <span class="text-teal small fw-medium"><i class="fa-solid fa-globe me-1"></i> Web Booking</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if appt.status == 'PENDING' %}
+                                    <span class="badge bg-warning text-dark px-2.5 py-1.5"><i class="fa-solid fa-spinner fa-spin me-1"></i> Pending</span>
+                                {% elif appt.status == 'CONFIRMED' %}
+                                    <span class="badge bg-success text-white px-2.5 py-1.5"><i class="fa-solid fa-check me-1"></i> Confirmed</span>
+                                {% elif appt.status == 'CANCELLED' %}
+                                    <span class="badge bg-danger text-white px-2.5 py-1.5"><i class="fa-solid fa-times me-1"></i> Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="text-secondary small">{{ appt.notes|default:"No notes added." }}</span>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="fa-regular fa-calendar-times fa-3x mb-3 d-block"></i> No appointments scheduled for you.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

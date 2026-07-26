@@ -1,0 +1,233 @@
+{% extends 'clinic/dashboard_base.html' %}
+
+{% block title %}Admin Dashboard - CareLink Clinic{% endblock %}
+
+{% block dashboard_content %}
+<div class="container-fluid px-0">
+    <!-- Welcome Header -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Welcome, Admin</h2>
+            <p class="text-muted mb-0">Here is your clinic overview for today.</p>
+        </div>
+        <div>
+            <a href="{% url 'doctor_add' %}" class="btn btn-teal shadow-sm">
+                <i class="fa-solid fa-plus me-1"></i> Add Doctor
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Cards Row -->
+    <div class="row g-3 mb-4">
+        <!-- Total Doctors -->
+        <div class="col-12 col-md-6 col-lg-2-4 col-xl">
+            <div class="card clinic-card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Total Doctors</span>
+                        <h3 class="fw-bold mt-2 mb-0">{{ total_doctors }}</h3>
+                    </div>
+                    <div class="bg-teal text-white rounded-circle p-2 d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                        <i class="fa-solid fa-user-doctor fa-lg"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <a href="{% url 'doctor_list' %}" class="text-teal text-decoration-none small fw-semibold">
+                        Manage Doctors <i class="fa-solid fa-arrow-right fa-xs"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Appointments -->
+        <div class="col-12 col-md-6 col-lg-2-4 col-xl">
+            <div class="card clinic-card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Total Bookings</span>
+                        <h3 class="fw-bold mt-2 mb-0">{{ total_appointments }}</h3>
+                    </div>
+                    <div class="bg-secondary text-white rounded-circle p-2 d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                        <i class="fa-solid fa-calendar-days fa-lg"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <a href="{% url 'admin_appointments' %}" class="text-secondary text-decoration-none small fw-semibold">
+                        View All Bookings <i class="fa-solid fa-arrow-right fa-xs"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Appointments -->
+        <div class="col-12 col-md-6 col-lg-2-4 col-xl">
+            <div class="card clinic-card p-3 h-100" style="border-bottom: 4px solid var(--bs-warning);">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Pending</span>
+                        <h3 class="fw-bold mt-2 mb-0 text-warning">{{ pending_count }}</h3>
+                    </div>
+                    <div class="bg-warning-subtle text-warning rounded-circle p-2 d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                        <i class="fa-solid fa-clock fa-lg"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <a href="{% url 'admin_appointments' %}?status=PENDING" class="text-warning text-decoration-none small fw-semibold">
+                        Filter Pending <i class="fa-solid fa-arrow-right fa-xs"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirmed Appointments -->
+        <div class="col-12 col-md-6 col-lg-2-4 col-xl">
+            <div class="card clinic-card p-3 h-100" style="border-bottom: 4px solid var(--bs-success);">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Confirmed</span>
+                        <h3 class="fw-bold mt-2 mb-0 text-success">{{ confirmed_count }}</h3>
+                    </div>
+                    <div class="bg-success-subtle text-success rounded-circle p-2 d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                        <i class="fa-solid fa-circle-check fa-lg"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <a href="{% url 'admin_appointments' %}?status=CONFIRMED" class="text-success text-decoration-none small fw-semibold">
+                        Filter Confirmed <i class="fa-solid fa-arrow-right fa-xs"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cancelled Appointments -->
+        <div class="col-12 col-md-6 col-lg-2-4 col-xl">
+            <div class="card clinic-card p-3 h-100" style="border-bottom: 4px solid var(--bs-danger);">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted text-uppercase fw-semibold small">Cancelled</span>
+                        <h3 class="fw-bold mt-2 mb-0 text-danger">{{ cancelled_count }}</h3>
+                    </div>
+                    <div class="bg-danger-subtle text-danger rounded-circle p-2 d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                        <i class="fa-solid fa-circle-xmark fa-lg"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <a href="{% url 'admin_appointments' %}?status=CANCELLED" class="text-danger text-decoration-none small fw-semibold">
+                        Filter Cancelled <i class="fa-solid fa-arrow-right fa-xs"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Bookings Table -->
+    <div class="card clinic-card p-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="fw-bold mb-0">Recent Bookings</h5>
+            <a href="{% url 'admin_appointments' %}" class="btn btn-outline-teal btn-sm">
+                View All Appointments
+            </a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Contact</th>
+                        <th>Doctor</th>
+                        <th>Schedule</th>
+                        <th>Source</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in recent_appointments %}
+                        <tr>
+                            <td>
+                                <span class="fw-semibold text-dark">{{ appt.patient_name }}</span>
+                                {% if appt.patient_email %}
+                                    <br><span class="text-muted small">{{ appt.patient_email }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ appt.patient_phone }}</td>
+                            <td>
+                                <span class="badge bg-light text-dark border"><i class="fa-solid fa-user-md me-1 text-teal"></i> {{ appt.doctor }}</span>
+                            </td>
+                            <td>
+                                <span class="fw-medium text-dark">{{ appt.date|date:"d M Y" }}</span>
+                                <br><span class="text-muted small">{{ appt.time|time:"h:i A" }}</span>
+                            </td>
+                            <td>
+                                {% if appt.source == 'WHATSAPP' %}
+                                    <span class="text-success small fw-medium"><i class="fa-brands fa-whatsapp me-1"></i> WhatsApp</span>
+                                {% else %}
+                                    <span class="text-teal small fw-medium"><i class="fa-solid fa-globe me-1"></i> Web Booking</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if appt.status == 'PENDING' %}
+                                    <span class="badge bg-warning text-dark px-2.5 py-1.5"><i class="fa-solid fa-spinner fa-spin me-1"></i> Pending</span>
+                                {% elif appt.status == 'CONFIRMED' %}
+                                    <span class="badge bg-success text-white px-2.5 py-1.5"><i class="fa-solid fa-check me-1"></i> Confirmed</span>
+                                {% elif appt.status == 'CANCELLED' %}
+                                    <span class="badge bg-danger text-white px-2.5 py-1.5"><i class="fa-solid fa-times me-1"></i> Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    {% if appt.status == 'PENDING' %}
+                                        <!-- Confirm Button -->
+                                        <form method="post" action="{% url 'appointment_status_update' appt.pk 'confirm' %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-success btn-sm" title="Confirm Appointment">
+                                                <i class="fa-solid fa-check"></i>
+                                            </button>
+                                        </form>
+                                        <!-- Cancel Button -->
+                                        <form method="post" action="{% url 'appointment_status_update' appt.pk 'cancel' %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-warning btn-sm text-white" title="Cancel Appointment">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </form>
+                                    {% elif appt.status == 'CONFIRMED' %}
+                                        <!-- Cancel Button only -->
+                                        <form method="post" action="{% url 'appointment_status_update' appt.pk 'cancel' %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-warning btn-sm text-white" title="Cancel Appointment">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </form>
+                                    {% elif appt.status == 'CANCELLED' %}
+                                        <!-- Confirm Button only -->
+                                        <form method="post" action="{% url 'appointment_status_update' appt.pk 'confirm' %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-success btn-sm" title="Re-confirm Appointment">
+                                                <i class="fa-solid fa-check"></i>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                    <!-- Delete Button -->
+                                    <form method="post" action="{% url 'appointment_delete' appt.pk %}" onsubmit="return confirm('Are you sure you want to delete this appointment permanently?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete Appointment">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                <i class="fa-regular fa-calendar-times fa-2x mb-2 d-block"></i> No appointments found.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
